@@ -213,15 +213,16 @@ export const App: React.FC = () => {
   ) => {
     const targetTx: Transaction = existingId
       ? {
-          ...(state.transactions.find((t) => t.id === existingId) as Transaction),
-          ...data,
-        }
+        ...(state.transactions.find((t) => t.id === existingId) as Transaction),
+        ...data,
+      }
       : {
-          ...data,
-          id: createId('tx'),
-          projectId: activeProject.id,
-          createdAt: new Date().toISOString(),
-        };
+        ...data,
+        id: createId('tx'),
+        projectId: activeProject.id,
+        addedBy: state.settings.userName || undefined,
+        createdAt: new Date().toISOString(),
+      };
 
     setState((prev) => ({
       ...prev,
@@ -262,14 +263,14 @@ export const App: React.FC = () => {
   ) => {
     const targetProj: Project = existingId
       ? {
-          ...(state.projects.find((p) => p.id === existingId) as Project),
-          ...data,
-        }
+        ...(state.projects.find((p) => p.id === existingId) as Project),
+        ...data,
+      }
       : {
-          id: createId('proj'),
-          ...data,
-          createdAt: new Date().toISOString(),
-        };
+        id: createId('proj'),
+        ...data,
+        createdAt: new Date().toISOString(),
+      };
 
     setState((prev) => ({
       ...prev,
@@ -420,6 +421,7 @@ export const App: React.FC = () => {
         <div className="tx-meta">
           {formatDateShort(tx.date)} · {tx.paymentMode}
           {tx.category ? ` · ${tx.category}` : ''}
+          {tx.addedBy ? ` · by ${tx.addedBy}` : ''}
           {tx.note ? ` · ${tx.note}` : ''}
         </div>
       </div>
@@ -909,6 +911,7 @@ export const App: React.FC = () => {
       {settingsOpen && (
         <SettingsModal
           currency={currency}
+          userName={state.settings.userName}
           teamCode={activeTeamCode}
           firebaseConfig={state.settings.firebaseConfig}
           syncStatus={syncStatus}
@@ -917,6 +920,12 @@ export const App: React.FC = () => {
             setState((prev) => ({
               ...prev,
               settings: { ...prev.settings, currency: c },
+            }))
+          }
+          onChangeUserName={(name) =>
+            setState((prev) => ({
+              ...prev,
+              settings: { ...prev.settings, userName: name || undefined },
             }))
           }
           onConnectCloud={handleConnectCloud}

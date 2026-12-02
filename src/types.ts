@@ -22,6 +22,7 @@ export interface Transaction {
   paymentMode: PaymentMode;
   date: string; // YYYY-MM-DD
   note?: string;
+  addedBy?: string;
   createdAt: string;
 }
 
@@ -53,6 +54,7 @@ export interface FirebaseConfig {
 
 export interface AppSettings {
   currency: string;
+  userName?: string;
   teamCode?: string;
   firebaseConfig?: FirebaseConfig;
 }

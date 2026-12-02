@@ -19,11 +19,13 @@ import {
 
 interface SettingsModalProps {
   currency: string;
+  userName?: string;
   teamCode?: string;
   firebaseConfig?: FirebaseConfig;
   syncStatus: 'offline' | 'connecting' | 'synced' | 'error';
   syncError?: string;
   onChangeCurrency: (currency: string) => void;
+  onChangeUserName: (name: string) => void;
   onConnectCloud: (teamCode: string, config: FirebaseConfig) => void;
   onDisconnectCloud: () => void;
   onExportCsv: () => void;
@@ -37,11 +39,13 @@ const CURRENCIES = ['₹', '$', '€', '£', 'AED', 'SAR'];
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   currency,
+  userName,
   teamCode,
   firebaseConfig,
   syncStatus,
   syncError,
   onChangeCurrency,
+  onChangeUserName,
   onConnectCloud,
   onDisconnectCloud,
   onExportCsv,
@@ -225,6 +229,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </>
             )}
           </div>
+        </div>
+
+        <div className="field-group">
+          <label className="field-label">Your Name (Shown on entries you add)</label>
+          <input
+            type="text"
+            className="input"
+            placeholder="e.g., Gokul, Supervisor"
+            value={userName ?? ''}
+            onChange={(e) => onChangeUserName(e.target.value)}
+          />
         </div>
 
         <div className="field-group">

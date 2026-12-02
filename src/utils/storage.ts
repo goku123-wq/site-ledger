@@ -14,6 +14,8 @@ export function createId(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 }
 
+export const DEFAULT_TEAM_CODE = 'MAIN-TEAM';
+
 export function createDefaultState(): AppState {
   const defaultProject: Project = {
     id: 'proj_default',
@@ -29,6 +31,7 @@ export function createDefaultState(): AppState {
     activeProjectId: defaultProject.id,
     settings: {
       currency: '₹',
+      teamCode: DEFAULT_TEAM_CODE,
     },
   };
 }
@@ -152,7 +155,12 @@ export function loadState(): AppState {
       projects: parsed.projects,
       transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
       activeProjectId: parsed.activeProjectId ?? parsed.projects[0].id,
-      settings: parsed.settings ?? { currency: '₹' },
+      settings: {
+        currency: parsed.settings?.currency ?? '₹',
+        userName: parsed.settings?.userName,
+        teamCode: parsed.settings?.teamCode ?? DEFAULT_TEAM_CODE,
+        firebaseConfig: parsed.settings?.firebaseConfig,
+      },
     };
   } catch {
     return createDefaultState();
