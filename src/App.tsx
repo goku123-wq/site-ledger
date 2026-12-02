@@ -135,10 +135,15 @@ export const App: React.FC = () => {
       (cloudTransactions) => {
         setSyncStatus('synced');
         setSyncError(undefined);
-        setState((prev) => ({
-          ...prev,
-          transactions: cloudTransactions,
-        }));
+        setState((prev) => {
+          if (cloudTransactions.length === 0 && prev.transactions.length > 0) {
+            return prev;
+          }
+          return {
+            ...prev,
+            transactions: cloudTransactions,
+          };
+        });
       },
       (errMsg) => {
         setSyncStatus('error');
@@ -477,6 +482,20 @@ export const App: React.FC = () => {
       </header>
 
       <main className="main-scroll">
+        {syncStatus === 'error' && syncError && (
+          <div
+            className="card"
+            style={{
+              background: '#fef2f2',
+              borderColor: '#fecaca',
+              color: '#991b1b',
+              fontSize: 12,
+              padding: '10px 12px',
+            }}
+          >
+            <strong>Cloud Sync Warning:</strong> {syncError}
+          </div>
+        )}
         {activeTab === 'overview' && (
           <>
             <section

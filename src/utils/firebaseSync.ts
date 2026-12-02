@@ -5,7 +5,10 @@ import {
   doc,
   Firestore,
   getFirestore,
+  initializeFirestore,
   onSnapshot,
+  persistentLocalCache,
+  persistentMultipleTabManager,
   setDoc,
   writeBatch,
 } from 'firebase/firestore';
@@ -67,11 +70,27 @@ export function parseFirebaseConfigInput(raw: string): FirebaseConfig | null {
   }
 }
 
+const dbCache = new Map<string, Firestore>();
+
 function getDb(config: FirebaseConfig): Firestore {
   const appName = `siteledger_${config.projectId}`;
+  const cachedDb = dbCache.get(appName);
+  if (cachedDb) return cachedDb;
+
   const existing = getApps().find((a: FirebaseApp) => a.name === appName);
   const app = existing ?? initializeApp(config, appName);
-  return getFirestore(app);
+  let db: Firestore;
+  try {
+    db = initializeFirestore(app, {
+      localCache: persistentLocalCache({
+        tabManager: persistentMultipleTabManager(),
+      }),
+    });
+  } catch {
+    db = getFirestore(app);
+  }
+  dbCache.set(appName, db);
+  return db;
 }
 
 export function subscribeToWorkspace(
@@ -88,6 +107,7 @@ export function subscribeToWorkspace(
   const unsubProjects = onSnapshot(
     projectsRef,
     (snap) => {
+      if (snap.metadata.fromCache && snap.empty) return;
       const list: Project[] = [];
       snap.forEach((d) => list.push(d.data() as Project));
       list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -99,6 +119,7 @@ export function subscribeToWorkspace(
   const unsubTx = onSnapshot(
     txRef,
     (snap) => {
+      if (snap.metadata.fromCache && snap.empty) return;
       const list: Transaction[] = [];
       snap.forEach((d) => list.push(d.data() as Transaction));
       onTransactions(list);
